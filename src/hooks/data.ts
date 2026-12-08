@@ -1,4 +1,4 @@
-import type { JobEntry } from "../../scripts/type.d.ts"
+import type { JobEntry } from "../../scripts/type.ts"
 import rawData from "../data.json"
 import { distinct } from "../utils.ts"
 

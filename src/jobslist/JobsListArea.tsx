@@ -19,7 +19,9 @@ export const JobsListArea = () => {
 						style={{ display: "flex", alignItems: "flex-start" }}
 					>
 						<Title order={3}>{x.채용제목}</Title>
-						<Text>{x.업체명} - {x.근무지주소}</Text>
+						<Text>
+							{x.업체명} - {x.근무지주소}
+						</Text>
 					</Card>
 				))}
 			</Stack>

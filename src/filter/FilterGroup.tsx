@@ -55,7 +55,8 @@ export const FilterGroup = () => {
 			/>
 			<MultiSelect
 				label="세부지역"
-				data={근무지주소.filter((x) => 지역.some((y) => x.startsWith(y)))
+				data={근무지주소
+					.filter((x) => 지역.some((y) => x.startsWith(y)))
 					.sort()}
 				value={주소}
 				onChange={(v) => set주소(v)}
