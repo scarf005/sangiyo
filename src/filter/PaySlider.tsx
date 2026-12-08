@@ -4,13 +4,12 @@ import { dataList } from "../hooks/data.ts"
 import { distinct } from "../utils.ts"
 
 export const pays = distinct(
-	dataList.flatMap((item) => [item.최소급여, item.최대급여])
+	dataList
+		.flatMap((item) => [item.최소급여, item.최대급여])
 		.filter((x) => x !== 0),
-)
-	.sort((a, b) => a - b)
+).sort((a, b) => a - b)
 
-export const payMarks = pays
-	.map((x, i) => ({ value: i, label: x }))
+export const payMarks = pays.map((x, i) => ({ value: i, label: x }))
 
 export const PaySlider = () => {
 	const [usePay, setUsePay] = useState(false)

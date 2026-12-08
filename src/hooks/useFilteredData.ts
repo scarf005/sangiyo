@@ -2,7 +2,7 @@ import { useAtomValue } from "jotai"
 import { 업종Atom, 역종Atom, 요원Atom, 주소Atom, 지역Atom } from "./atom.ts"
 import { dataList } from "./data.ts"
 import { useMemo } from "react"
-import type { JobEntry } from "../../scripts/type.d.ts"
+import type { JobEntry } from "../../scripts/type.ts"
 import { filter } from "../utils.ts"
 
 const useFilter = (

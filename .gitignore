@@ -23,3 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 .vite
+.vitest/
+scripts/response.xml
+scripts/jobs.json
+scripts/details.json
