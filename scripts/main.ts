@@ -1,12 +1,13 @@
-import { deepMerge } from "$std/collections/deep_merge.ts"
-import { resolve } from "$std/path/resolve.ts"
+import { readFile, rm, writeFile } from "node:fs/promises"
+import { resolve } from "node:path"
+import { deepMerge } from "@std/collections"
 
 import { crawlJobs, parseCrawlJobs } from "./crawl_jobs.ts"
 import { fetchJobs } from "./fetch_jobs.ts"
 import { parseJobs } from "./parse_jobs.ts"
-import { Item, ItemDetail } from "./type.d.ts"
+import type { Item, ItemDetail } from "./type.ts"
 
-const key = Deno.env.get("API_KEY")
+const key = process.env.API_KEY
 if (!key) throw new Error("API_KEY is not set")
 
 const crawlJobDetails = async (jobs: Item[]) => {
@@ -17,7 +18,7 @@ const crawlJobDetails = async (jobs: Item[]) => {
 				.then((y) => [x.채용번호, parseCrawlJobs(y!)] as const)
 				.catch((e) => {
 					throw new Error(`could not crawl ${x.채용번호}`, { cause: e })
-				})
+				}),
 		),
 	)
 
@@ -26,8 +27,9 @@ const crawlJobDetails = async (jobs: Item[]) => {
 
 	const items = Object.fromEntries(
 		queries
-			.filter((x): x is PromiseFulfilledResult<[number, ItemDetail]> =>
-				x.status === "fulfilled" && x.value[1] !== null
+			.filter(
+				(x): x is PromiseFulfilledResult<[number, ItemDetail]> =>
+					x.status === "fulfilled" && x.value[1] !== null,
 			)
 			.map((x) => x.value),
 	)
@@ -52,13 +54,13 @@ export const getOrCreate = async <T>({
 	deserialize = JSON.parse,
 }: GetOrCreateOption<T>): Promise<T> => {
 	try {
-		const res = deserialize(await Deno.readTextFile(path))
+		const res = deserialize(await readFile(path, "utf8"))
 		console.log(`${name}: loaded from cache`)
 		return res
 	} catch {
 		console.log(`${name}: creating`)
 		const res = await fn()
-		await Deno.writeTextFile(path, serialize(res))
+		await writeFile(path, serialize(res))
 		return res
 	}
 }
@@ -75,7 +77,7 @@ const cleanCaches = () =>
 		Object.values(cachePaths).map(async (x) => {
 			console.log(`removing ${x}`)
 			try {
-				await Deno.remove(x)
+				await rm(x)
 			} catch {
 				// ignore
 			}
@@ -116,7 +118,7 @@ const getData = () =>
 	})
 
 if (import.meta.main) {
-	switch (Deno.args[0]) {
+	switch (process.argv[2]) {
 		case "clean":
 			await cleanCaches()
 			break

@@ -1,9 +1,8 @@
-import { unescapeHtml } from "https://deno.land/x/escape@1.4.2/mod.ts"
-import { Item, RawItem } from "./type.d.ts"
-import { typedRegEx } from "https://deno.land/x/typed_regex@0.2.0/mod.ts"
-
-// @deno-types="https://raw.githubusercontent.com/TobiasNickel/tXml/2e61554cc933cecfc7238b48cb60dc1ae77a2dd0/tXml.d.ts"
-import * as txml from "https://esm.sh/v135/txml@5.1.1/es2022/txml.mjs"
+import { readFile, writeFile } from "node:fs/promises"
+import { inspect } from "node:util"
+import { decode as unescapeHtml } from "html-entities"
+import * as txml from "txml"
+import type { Item, RawItem } from "./type.ts"
 
 type XMLResult = {
 	response: {
@@ -18,8 +17,8 @@ type XMLResult = {
 }
 
 export const parseJobs = (xml: string) => {
-	const response =
-		(txml.parse(xml, { simplify: true }) as unknown as XMLResult).response
+	const response = (txml.parse(xml, { simplify: true }) as unknown as XMLResult)
+		.response
 
 	const { resultCode, resultMsg } = response.header
 	if (resultCode !== "00") throw new Error(resultCode, { cause: resultMsg })
@@ -43,16 +42,16 @@ function parseNum(x?: string): number | undefined {
 	return x ? parseInt(x, 10) : undefined
 }
 
-const payReRange = typedRegEx("(?<min>\\d+)~(?<max>\\d+)만원")
-const payReBelow = typedRegEx("(?<max>\\d+)만원이하")
+const payReRange = /(?<min>\d+)~(?<max>\d+)만원/
+const payReBelow = /(?<max>\d+)만원이하/
 
 const parsePay = (x: string) => {
-	const below = payReBelow.captures(x)
+	const below = payReBelow.exec(x)?.groups
 	if (below) {
 		return { 최소급여: 0, 최대급여: parseInt(below.max, 10) }
 	}
 
-	const { min, max } = payReRange.captures(x)!
+	const { min, max } = payReRange.exec(x)!.groups!
 
 	return {
 		최소급여: parseInt(min, 10),
@@ -103,45 +102,45 @@ export const parseRawItem = (x: RawItem): Item => ({
 
 if (import.meta.main) {
 	const json = {
-		"bokrihs":
+		bokrihs:
 			"국민연금, 고용보험, 산재보험, 건강보험, 연차, 월차, 정기휴가, 향후정직원, 기숙사운영, 사원식당",
-		"ccdatabalsaengDtm": "20240305",
-		"cjdatabyeongyeongDtm": "20240305",
-		"cjhakryeok": "고등학교졸업",
-		"cygonggoNo": "2000000339689",
-		"cyjemokNm": "성실한 특례병을 모십니다.",
-		"damdangjaFnm": "장성우",
-		"ddeopmuNm": "주조관련 지원",
-		"ddjyeonrakcheoNo": "070-4020-8103",
-		"dpyeonrakcheoNo": "055-296-1011",
-		"eopcheNm": "대신금속(주)",
-		"eopjongGbcd": "12105",
-		"eopjongGbcdNm": "민영방산",
-		"geunmujy": "경상남도 창원시 의창구 팔용동",
-		"geunmujysido": "경상남도",
-		"gmhyeongtaeNm": "주5일",
-		"gmjybjusoCd": "4812112900",
-		"gyeongryeokGbcdNm": "신입",
-		"gyjogeonCd": "11",
-		"gyjogeonCdNm": "3000~3200만원",
-		"hmpgAddr": "www.ds-sl.com",
-		"jeopsubb": "병역일터 이력서, 우편, 팩스, 연락후 내사",
-		"jusoCd": "4812112900",
-		"magamDt": "20240331",
-		"mjinwonNm": "2명",
-		"saeopjaDrno": "6098107963",
-		"yeokjongBrcd": "006",
-		"yeokjongBrcdNm": "현역",
-		"yowonGbcd": "1",
-		"yowonGbcdNm": "산업기능요원",
-		"yuhyoYn": "Y",
+		ccdatabalsaengDtm: "20240305",
+		cjdatabyeongyeongDtm: "20240305",
+		cjhakryeok: "고등학교졸업",
+		cygonggoNo: "2000000339689",
+		cyjemokNm: "성실한 특례병을 모십니다.",
+		damdangjaFnm: "장성우",
+		ddeopmuNm: "주조관련 지원",
+		ddjyeonrakcheoNo: "070-4020-8103",
+		dpyeonrakcheoNo: "055-296-1011",
+		eopcheNm: "대신금속(주)",
+		eopjongGbcd: "12105",
+		eopjongGbcdNm: "민영방산",
+		geunmujy: "경상남도 창원시 의창구 팔용동",
+		geunmujysido: "경상남도",
+		gmhyeongtaeNm: "주5일",
+		gmjybjusoCd: "4812112900",
+		gyeongryeokGbcdNm: "신입",
+		gyjogeonCd: "11",
+		gyjogeonCdNm: "3000~3200만원",
+		hmpgAddr: "www.ds-sl.com",
+		jeopsubb: "병역일터 이력서, 우편, 팩스, 연락후 내사",
+		jusoCd: "4812112900",
+		magamDt: "20240331",
+		mjinwonNm: "2명",
+		saeopjaDrno: "6098107963",
+		yeokjongBrcd: "006",
+		yeokjongBrcdNm: "현역",
+		yowonGbcd: "1",
+		yowonGbcdNm: "산업기능요원",
+		yuhyoYn: "Y",
 	}
 
 	// @ts-expect-error: 몇몇 스펙이 실제 반환값과 다름
 	const result = parseRawItem(json)
-	console.log(Deno.inspect(result, { colors: true, depth: Infinity }))
+	console.log(inspect(result, { colors: true, depth: Infinity }))
 
-	const res = await Deno.readTextFile("./response.json")
+	const res = await readFile("./response.json", "utf8")
 	const parsed = JSON.parse(res).map(parseRawItem)
-	await Deno.writeTextFile("./parsed.json", JSON.stringify(parsed, null, 2))
+	await writeFile("./parsed.json", JSON.stringify(parsed, null, 2))
 }

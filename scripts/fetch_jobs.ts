@@ -16,8 +16,10 @@ const endpoint = "http://apis.data.go.kr/1300000/CyJeongBo/list"
  * https://www.data.go.kr/data/3065599/openapi.do
  */
 export const fetchJobs = ({ key, rows, page = 1 }: FetchOption) =>
-	fetch(`${endpoint}?${new URLSearchParams({
-		numOfRows: `${rows}`,
-		pageNo: `${page}`,
-		ServiceKey: key,
-	})}`)
+	fetch(
+		`${endpoint}?${new URLSearchParams({
+			numOfRows: `${rows}`,
+			pageNo: `${page}`,
+			ServiceKey: key,
+		})}`,
+	)
